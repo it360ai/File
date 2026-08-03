@@ -7,3 +7,25 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* CSS Logical Properties and Direction-aware Base Styles */
+html[dir='rtl'] {
+    text-align: start;
+}
+
+html[dir='ltr'] {
+    text-align: start;
+}
+
+.container-logical {
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.text-start-logical {
+    text-align: start;
+}
+
+.text-end-logical {
+    text-align: end;
+}
