@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'defaults' => [
+        'site_name' => 'IT360AI',
+        'logo_light' => null,
+        'logo_dark' => null,
+        'favicon' => null,
+        'primary_color' => '#4f46e5',
+        'accent_color' => '#06b6d4',
+        'default_appearance' => 'system',
+        'container_width' => 1280,
+        'border_radius' => 18,
+        'header_enabled' => true,
+        'header_sticky' => true,
+        'header_show_logo' => true,
+        'header_show_nav' => true,
+        'header_show_account' => true,
+        'header_show_language_switcher' => true,
+        'header_show_appearance_switcher' => true,
+        'footer_enabled' => true,
+        'footer_show_language' => true,
+        'footer_show_appearance' => true,
+        'social_links' => [],
+    ],
+    'appearance_modes' => ['light', 'dark', 'system'],
+    'navigation_url_types' => ['route', 'internal_path', 'external_url', 'page'],
+    'navigation_locations' => ['header', 'footer', 'both'],
+    'homepage_section_types' => ['hero', 'content', 'tools', 'cta'],
+    'social_networks' => ['x', 'github', 'linkedin'],
+];

@@ -28,42 +28,40 @@ class UserAuthenticationAndPanelAccessTest extends TestCase
         $this->assertArrayHasKey(PasskeyAuthenticatable::class, $traits);
     }
 
-    public function test_is_admin_is_cast_to_boolean_and_not_mass_assignable(): void
+    public function test_privileged_fields_are_not_mass_assignable(): void
     {
-        $user = new User(['name' => 'John', 'email' => 'john@example.com', 'is_admin' => true]);
+        $user = new User([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'is_admin' => true,
+            'status' => 'disabled',
+            'primary_group_id' => 9,
+        ]);
 
-        // is_admin should not be fillable via mass assignment
         $this->assertNull($user->is_admin);
+        $this->assertNull($user->status);
+        $this->assertNull($user->primary_group_id);
 
         $user->is_admin = 1;
-        $this->assertIsBool($user->is_admin);
         $this->assertTrue($user->is_admin);
     }
 
-    public function test_can_access_panel_rules(): void
+    public function test_only_active_admin_users_can_access_admin_panel(): void
     {
-        $adminPanel = new Panel();
-        $adminPanel->id('admin');
+        $adminPanel = (new Panel())->id('admin');
+        $otherPanel = (new Panel())->id('other');
 
-        $otherPanel = new Panel();
-        $otherPanel->id('other');
+        $normal = new User();
+        $normal->forceFill(['status' => 'active', 'is_admin' => false]);
+        $this->assertFalse($normal->canAccessPanel($adminPanel));
+        $this->assertFalse($normal->canAccessPanel($otherPanel));
 
-        $user = new User();
-        $user->is_admin = false;
+        $admin = new User();
+        $admin->forceFill(['status' => 'active', 'is_admin' => true]);
+        $this->assertTrue($admin->canAccessPanel($adminPanel));
+        $this->assertFalse($admin->canAccessPanel($otherPanel));
 
-        // Non-admin panel is forbidden
-        $this->assertFalse($user->canAccessPanel($otherPanel));
-
-        // Local environment allows access for local dev
-        $this->app->detectEnvironment(fn () => 'local');
-        $this->assertTrue($user->canAccessPanel($adminPanel));
-
-        // Production environment requires is_admin === true
-        $this->app->detectEnvironment(fn () => 'production');
-        $this->assertFalse($user->canAccessPanel($adminPanel));
-
-        $adminUser = new User();
-        $adminUser->is_admin = true;
-        $this->assertTrue($adminUser->canAccessPanel($adminPanel));
+        $admin->status = 'disabled';
+        $this->assertFalse($admin->canAccessPanel($adminPanel));
     }
 }

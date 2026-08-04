@@ -1,13 +1,8 @@
-<div class="language-switcher">
-    <form action="{{ route('locale.switch') }}" method="POST" class="inline-flex items-center gap-2">
-        @csrf
-        <label for="locale-select" class="sr-only">{{ __('languages.switch_language') }}</label>
-        <select id="locale-select" name="locale" onchange="this.form.submit()" class="bg-gray-100 text-gray-800 text-sm rounded-md px-2 py-1 border border-gray-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            @foreach(app(\App\Support\LocaleManager::class)->supportedLocales() as $code => $info)
-                <option value="{{ $code }}" {{ app()->getLocale() === $code ? 'selected' : '' }}>
-                    {{ $info['native_name'] }}
-                </option>
-            @endforeach
-        </select>
-    </form>
-</div>
+<form method="POST" action="{{ route('locale.switch') }}" class="compact-control">
+    @csrf
+    <input type="hidden" name="locale" value="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">
+    <button type="submit" class="icon-button language-button" title="{{ __('languages.switch_language') }}" aria-label="{{ __('languages.switch_language') }}">
+        <span class="icon-button-symbol" aria-hidden="true">@include('partials.icons.globe')</span>
+        <span class="language-code">{{ __('languages.short.' . (app()->getLocale() === 'ar' ? 'en' : 'ar')) }}</span>
+    </button>
+</form>

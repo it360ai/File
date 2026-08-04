@@ -5,40 +5,41 @@ namespace App\Http\Controllers;
 use App\Support\LocaleManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class LocaleController extends Controller
 {
-    public function __construct(
-        protected LocaleManager $localeManager
-    ) {}
+    public function __construct(private readonly LocaleManager $localeManager) {}
 
-    /**
-     * Switch application locale safely.
-     */
     public function switch(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'locale' => ['required', 'string'],
-        ]);
+        $locale = trim((string) $request->input('locale'));
 
-        $locale = $validated['locale'];
-
-        if (!$this->localeManager->isSupported($locale)) {
-            return redirect()->to('/')->with('error', __('messages.invalid_locale'));
+        if (! $this->localeManager->isSupported($locale)) {
+            return redirect()->route('home')->with('error', __('messages.invalid_locale'));
         }
 
-        session(['locale' => $locale]);
+        $request->session()->put('locale', $locale);
 
-        if (Auth::check()) {
-            /** @var \App\Models\User $user */
-            $user = Auth::user();
-            $user->locale = $locale;
-            $user->save();
+        if ($request->user()) {
+            $request->user()->forceFill(['locale' => $locale])->save();
         }
 
         app()->setLocale($locale);
 
-        return redirect()->back(fallback: route('home'));
+        return $this->safeBack($request);
+    }
+
+    private function safeBack(Request $request): RedirectResponse
+    {
+        $previous = (string) url()->previous();
+        $base = rtrim((string) url('/'), '/');
+
+        if ($previous === $base
+            || str_starts_with($previous, $base . '/')
+            || str_starts_with($previous, $base . '?')) {
+            return redirect()->to($previous);
+        }
+
+        return redirect()->route('home');
     }
 }

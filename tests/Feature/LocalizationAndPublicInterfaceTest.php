@@ -146,29 +146,21 @@ class LocalizationAndPublicInterfaceTest extends TestCase
         }
     }
 
-    public function test_all_phase_1_blade_templates_contain_no_hardcoded_visible_phrases(): void
+    public function test_all_application_blade_templates_contain_no_hardcoded_visible_phrases(): void
     {
-        $templates = [
-            'layouts/app.blade.php',
-            'partials/header.blade.php',
-            'partials/footer.blade.php',
-            'partials/language-switcher.blade.php',
-            'home.blade.php',
-            'errors/403.blade.php',
-            'errors/404.blade.php',
-            'errors/419.blade.php',
-            'errors/500.blade.php',
-        ];
+        $templates = collect(File::allFiles(resource_path('views')))
+            ->filter(fn ($file): bool => str_ends_with($file->getFilename(), '.blade.php'));
 
-        foreach ($templates as $template) {
-            $path = resource_path("views/{$template}");
-            $this->assertFileExists($path);
+        $this->assertNotEmpty($templates);
 
-            foreach ($this->extractLiteralTextNodes(File::get($path)) as $visibleText) {
+        foreach ($templates as $file) {
+            $relativePath = $file->getRelativePathname();
+
+            foreach ($this->extractLiteralTextNodes(File::get($file->getRealPath())) as $visibleText) {
                 $this->assertDoesNotMatchRegularExpression(
                     '/\p{L}/u',
                     $visibleText,
-                    "Hardcoded visible text found in {$template}: {$visibleText}"
+                    "Hardcoded visible text found in {$relativePath}: {$visibleText}",
                 );
             }
         }
@@ -189,8 +181,8 @@ class LocalizationAndPublicInterfaceTest extends TestCase
         $content = preg_replace('/<style\b[^>]*>.*?<\/style>/is', '', $content) ?? $content;
         $content = preg_replace('/\{!!.*?!!\}|\{\{.*?\}\}/s', '', $content) ?? $content;
 
-        // Remove Blade directives that occupy their own line.
-        $content = preg_replace('/^\s*@[A-Za-z_][A-Za-z0-9_]*(?:\s*\(.*\))?\s*$/m', '', $content) ?? $content;
+        // Remove Blade directives, including inline CSRF, includes, conditions, and loops.
+        $content = preg_replace('/@[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^\r\n]*?\))?/', '', $content) ?? $content;
 
         preg_match_all('/>([^<>]*)</u', $content, $matches);
 
@@ -205,9 +197,21 @@ class LocalizationAndPublicInterfaceTest extends TestCase
             $textNode = preg_replace('/\s+/u', ' ', $textNode) ?? $textNode;
             $textNode = trim($textNode);
 
-            if ($textNode !== '') {
-                $textNodes[] = $textNode;
+            if ($textNode === '') {
+                continue;
             }
+
+            if (str_contains($textNode, '$')
+                || str_contains($textNode, '->')
+                || str_contains($textNode, '::')
+                || str_contains($textNode, '===')
+                || str_contains($textNode, '||')
+                || str_contains($textNode, ')')
+                || preg_match('/^(as|fn)\s/u', $textNode) === 1) {
+                continue;
+            }
+
+            $textNodes[] = $textNode;
         }
 
         return $textNodes;

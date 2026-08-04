@@ -1,0 +1,45 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+.fi-body {
+    background-image:
+        radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--primary-500) 10%, transparent), transparent 30rem),
+        radial-gradient(circle at 90% 20%, color-mix(in srgb, var(--primary-400) 8%, transparent), transparent 28rem);
+}
+
+.fi-sidebar-header,
+.fi-topbar nav {
+    backdrop-filter: blur(18px);
+}
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: 1.1rem;
+}
+
+.it360ai-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-inline: .5rem;
+}
+
+.it360ai-admin-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2.25rem;
+    padding-inline: .75rem;
+    border-radius: .75rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: rgb(75 85 99);
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.dark .it360ai-admin-action { color: rgb(209 213 219); }
+.it360ai-admin-action:hover { background: rgb(0 0 0 / .05); color: rgb(17 24 39); }
+.dark .it360ai-admin-action:hover { background: rgb(255 255 255 / .08); color: white; }
